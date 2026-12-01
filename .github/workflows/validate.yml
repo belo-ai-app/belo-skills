@@ -1,0 +1,26 @@
+name: Validate Agent Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check SKILL.md frontmatter
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          skill = Path("skills/belo/SKILL.md").read_text(encoding="utf-8")
+          assert skill.startswith("---\nname: belo\ndescription:"), "SKILL.md frontmatter invalid"
+          assert "https://belo.ai/mcp" in skill, "missing production MCP endpoint"
+          print("Agent Skill validation OK")
+          PY
